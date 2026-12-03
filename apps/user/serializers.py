@@ -7,10 +7,10 @@ from apps.passenger.models import Passenger
 
 
 class UserSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(required=False, allow_blank=True)
-    last_name = serializers.CharField(required=False, allow_blank=True)
+    first_name = serializers.CharField(required=True, write_only=True)
+    last_name = serializers.CharField(required=True, write_only=True)
     date_of_birth = serializers.DateField(
-        write_only=True, required=False
+        write_only=True, required=True
     )
 
     class Meta:

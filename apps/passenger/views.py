@@ -1,11 +1,12 @@
 from rest_framework import viewsets
+from rest_framework.permissions import IsAdminUser
 
 from apps.passenger.models import Passenger
 from apps.passenger.serializers import PassengerSerializer, PassengerDetailSerializer
 
 
 class PassengerViewSet(viewsets.ModelViewSet):
-    # change to create update destroy list only for passengers in booking not all passengers
+    permission_classes = (IsAdminUser,)
 
     def get_serializer_class(self):
         if self.action == "retrieve":
