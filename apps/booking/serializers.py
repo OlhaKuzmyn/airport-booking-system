@@ -70,8 +70,6 @@ class BookingSerializer(serializers.ModelSerializer):
             booking.passengers.set(passengers)
             booking.flights.set(flights)
 
-            #TODO transaction not stopping booking creation in case of error!!!
-
             tickets = [Ticket.objects.create(
                 passenger=passenger,
                 booking=booking

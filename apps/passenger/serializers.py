@@ -8,7 +8,7 @@ class PassengerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Passenger
-        fields = ("id", "first_name", "last_name", "date_of_birth")
+        fields = ("id", "first_name", "last_name", "date_of_birth", "id_document")
 
 
 class PassengerDetailSerializer(PassengerSerializer):
@@ -27,3 +27,10 @@ class PassengerNameSerializer(serializers.ModelSerializer):
     class Meta:
         model = Passenger
         fields = ("first_name", "last_name")
+
+
+class PassengerIDSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Passenger
+        fields = ("id", "id_document")
+        extra_kwargs = {"id_document": {"required": True, "allow_null": False}}
