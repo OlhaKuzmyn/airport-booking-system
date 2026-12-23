@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.passenger.models import Passenger
-from apps.passenger.serializers import PassengerSerializer, PassengerDetailSerializer
+from apps.passenger.serializers import PassengerSerializer, PassengerDetailSerializer, PassengerIDSerializer
 
 
 class PassengerViewSet(viewsets.ModelViewSet):
@@ -30,7 +30,7 @@ class PassengerViewSet(viewsets.ModelViewSet):
     )
     def upload_document(self, request, pk=None):
         passenger = self.get_object()
-        serializer = self.get_serializer(passenger, data=request.data)
+        serializer = PassengerIDSerializer(passenger, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
