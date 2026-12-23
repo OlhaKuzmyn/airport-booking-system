@@ -57,7 +57,8 @@ class Flight(models.Model):
 
     @property
     def current_availability(self):
-        return self.aircraft.aircraft_type.capacity - self.tickets.count()
+        valid_tickets = self.tickets.filter(valid=True)
+        return self.aircraft.aircraft_type.capacity - valid_tickets.count()
 
     @property
     def duration(self):

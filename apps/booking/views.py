@@ -5,7 +5,8 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 
 from apps.booking.models import Booking
-from apps.booking.serializers import BookingSerializer, BookingListSerializer, BookingDetailSerializer
+from apps.booking.serializers import BookingSerializer, BookingListSerializer, BookingDetailSerializer, \
+    BookingUpdateSerializer
 
 
 class BookingPagination(PageNumberPagination):
@@ -15,6 +16,7 @@ class BookingPagination(PageNumberPagination):
 
 
 class BookingViewSet(viewsets.ModelViewSet):
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
     permission_classes = (IsAuthenticated,)
     pagination_class = BookingPagination
 
@@ -23,6 +25,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             return BookingListSerializer
         if self.action == "retrieve":
             return BookingDetailSerializer
+        if self.action == "partial_update":
+            return BookingUpdateSerializer
         return BookingSerializer
 
     @transaction.atomic

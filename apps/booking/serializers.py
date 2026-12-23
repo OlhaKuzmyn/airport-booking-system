@@ -8,6 +8,29 @@ from apps.passenger.serializers import PassengerSerializer, PassengerNameSeriali
 from apps.ticket.models import Ticket
 
 
+def validate_flights(flights: list, number_of_passengers: int):
+    last_flight = None
+    if flights:
+        for flight in flights:
+            if flight.current_availability < number_of_passengers:
+                raise serializers.ValidationError(
+                    f"Not enough seats on the flight: {flight}"
+                )
+            if last_flight is None:
+                last_flight = flight
+            else:
+                if last_flight.arrival_date_time > flight.departure_date_time:
+                    raise serializers.ValidationError(
+                        f"Flight should not depart before arrival of {flight}"
+                    )
+                else:
+                    last_flight = flight
+    else:
+        raise serializers.ValidationError(
+            "Please select at least one flight"
+        )
+
+
 class BookingSerializer(serializers.ModelSerializer):
     passengers = PassengerSerializer(many=True, required=False)
     booking_for_user = serializers.BooleanField(default=True, write_only=True)
@@ -22,28 +45,7 @@ class BookingSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         number_of_passengers = attrs["number_of_passengers"]
         flights = attrs.get("flights", [])
-        last_flight = None
-
-        if flights:
-            for flight in flights:
-                if flight.current_availability < number_of_passengers:
-                    raise serializers.ValidationError(
-                        f"Not enough seats on the flight: {flight}"
-                    )
-                if last_flight is None:
-                    last_flight = flight
-                else:
-                    if last_flight.arrival_date_time > flight.departure_date_time:
-                        raise serializers.ValidationError(
-                            f"Flight should not depart before arrival of {flight}"
-                        )
-                    else:
-                        last_flight = flight
-        else:
-            raise serializers.ValidationError(
-                "Please select at least one flight"
-            )
-
+        validate_flights(flights, number_of_passengers)
         booking_for_user = attrs["booking_for_user"]
         passengers = attrs.get("passengers", [])
 
@@ -79,6 +81,33 @@ class BookingSerializer(serializers.ModelSerializer):
             for ticket in tickets:
                 ticket.flights.set(flights)
             return booking
+
+
+class BookingUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Booking
+        fields = ("id", "flights")
+
+    def validate(self, attrs):
+        flights = attrs.get("flights", [])
+        validate_flights(flights, self.instance.number_of_passengers)
+        return attrs
+
+    def update(self, instance: Booking, validated_data):
+        with transaction.atomic():
+            flights = validated_data.pop("flights", [])
+            passengers = instance.passengers.all()
+            Ticket.objects.filter(booking=instance, valid=True).update(valid=False)
+            instance.flights.set(flights)
+            tickets = [Ticket.objects.create(
+                passenger=passenger,
+                booking=instance
+                ) for passenger in passengers
+            ]
+            for ticket in tickets:
+                ticket.flights.set(flights)
+            return instance
 
 
 class BookingListSerializer(serializers.ModelSerializer):

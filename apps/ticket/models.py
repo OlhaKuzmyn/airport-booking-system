@@ -23,3 +23,4 @@ class Ticket(models.Model):
         null=True,
         related_name="tickets"
     )
+    valid = models.BooleanField(default=True)
