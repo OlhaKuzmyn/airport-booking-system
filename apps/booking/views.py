@@ -1,14 +1,22 @@
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import viewsets
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 
 from apps.booking.models import Booking
 from apps.booking.serializers import BookingSerializer, BookingListSerializer, BookingDetailSerializer
 
 
+class BookingPagination(PageNumberPagination):
+    page_size = 5
+    max_page_size = 10
+    page_size_query_param = "page_size"
+
+
 class BookingViewSet(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
+    pagination_class = BookingPagination
 
     def get_serializer_class(self):
         if self.action == "list":

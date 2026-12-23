@@ -5,15 +5,6 @@ from apps.passenger.serializers import PassengerNameSerializer
 from apps.ticket.models import Ticket
 
 
-# class SeatSerializer(serializers.ModelSerializer):
-#
-#     class Meta:
-#         model = Ticket
-#         fields = (
-#             "id", "seat_row_number", "seat_number"
-#         )
-#         read_only_fields = ("id",)
-
 class TicketSerializer(serializers.ModelSerializer):
     passenger = PassengerNameSerializer(read_only=True)
     outbound_flights = FlightBookingSerializer(read_only=True, many=True)

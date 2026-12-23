@@ -5,7 +5,11 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.passenger.models import Passenger
-from apps.passenger.serializers import PassengerSerializer, PassengerDetailSerializer, PassengerIDSerializer
+from apps.passenger.serializers import (
+    PassengerDetailSerializer,
+    PassengerIDSerializer,
+    PassengerListSerializer
+)
 
 
 class PassengerViewSet(viewsets.ModelViewSet):
@@ -14,7 +18,7 @@ class PassengerViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action == "retrieve":
             return PassengerDetailSerializer
-        return PassengerSerializer
+        return PassengerListSerializer
 
     def get_queryset(self):
         if self.action == "retrieve":

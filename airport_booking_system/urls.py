@@ -31,6 +31,7 @@ urlpatterns = [
     path("api/bookings/", include("apps.user.urls")),
     path("api/bookings/", include("apps.passenger.urls")),
     path("api/bookings/", include("apps.booking.urls")),
+    path("api/bookings/", include("apps.ticket.urls")),
 ] + [
     path('silk/', include("silk.urls", namespace="silk"))
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -3,6 +3,12 @@ from rest_framework import serializers
 from apps.passenger.models import Passenger
 
 
+class PassengerListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Passenger
+        fields = ("id", "first_name", "last_name",)
+
+
 class PassengerSerializer(serializers.ModelSerializer):
     date_of_birth = serializers.DateField(required=False)
 
@@ -19,7 +25,8 @@ class PassengerDetailSerializer(PassengerSerializer):
     class Meta:
         model = Passenger
         fields = (
-            "id", "first_name", "last_name", "date_of_birth", "user_email"
+            "id", "first_name", "last_name",
+            "date_of_birth", "user_email", "id_document"
         )
 
 class PassengerNameSerializer(serializers.ModelSerializer):
